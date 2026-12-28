@@ -1,0 +1,16 @@
+{
+  "name": "mechanics-marketplace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "tsx watch scripts/serve.ts",
+    "start": "tsx scripts/serve.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": { "@hono/node-server": "1.19.9", "hono": "4.13.27", "pg": "8.20.0", "qrcode": "1.5.4" },
+  "devDependencies": { "@fontsource-variable/archivo": "^5.2.0", "@types/node": "^22.0.0", "@types/pg": "^8.11.0", "@types/qrcode": "^1.5.5", "esbuild": "^0.25.0", "sharp": "^0.34.0", "tsx": "^4.20.0", "typescript": "^5.8.0" }
+}
