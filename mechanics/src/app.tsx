@@ -8,6 +8,7 @@ import QRCode from 'qrcode';
 import { allow, hash, ip, matches, signIn, signOut, useCode, whoIs, type User } from './auth.ts';
 import { control } from './control.tsx';
 import { forAll } from './db.ts';
+import { demo } from './demo.tsx';
 import { desk } from './desk.tsx';
 import { base, market } from './market.tsx';
 import { encryptSecret, generateRecoveryCodes, generateSecret, otpauthUri } from './mfa.ts';
@@ -16,9 +17,9 @@ import { Board, Field, Guard, Note, Page, Select } from './ui.tsx';
 import { Help, Privacy, RULES, Terms } from './words.tsx';
 
 export const app = new Hono<Env>();
-// A job's address is its key, so it is never sent to other sites. Not 'no-referrer': that blanks Origin and the approve button would be refused.
+// A job's or demo's address is its key, so it is never sent to other sites. Not 'no-referrer': that blanks Origin and the approve button would be refused.
 // First in the list, so it is the last to write the header.
-app.use('/job/*', async (c, next) => { await next(); c.header('Referrer-Policy', 'same-origin'); });
+for (const p of ['/job/*', '/demo/*']) app.use(p, async (c, next) => { await next(); c.header('Referrer-Policy', 'same-origin'); });
 app.use(secureHeaders({
   contentSecurityPolicy: { defaultSrc: ["'none'"], scriptSrc: ["'self'"], styleSrc: ["'self'"], imgSrc: ["'self'", 'data:', 'blob:'], fontSrc: ["'self'"], connectSrc: ["'self'"], formAction: ["'self'"], baseUri: ["'none'"], frameAncestors: ["'none'"] },
   xFrameOptions: 'DENY', referrerPolicy: 'strict-origin-when-cross-origin', permissionsPolicy: { camera: [], microphone: [], geolocation: [], payment: [] },
@@ -46,7 +47,7 @@ app.onError((e, c) => {
 app.notFound(c => c.html(<Page title="Page not found" user={c.get('user')}><div class="w small"><h1>We cannot find that page</h1><p class="lead">The link may be old, or the workshop may have left.</p><a class="btn" href="/workshops">Find a workshop</a></div></Page>, 404));
 app.get('/help', c => c.html(<Help {...base(c)} />)); app.get('/privacy', c => c.html(<Privacy {...base(c)} />)); app.get('/terms', c => c.html(<Terms {...base(c)} />));
 
-app.get('/join', c => c.html(<Page title="List your workshop" index {...base(c)}><div class="head"><div class="w"><h1>List your workshop</h1><p>Drivers near you compare workshops here and book the one they like.</p></div></div>
+app.get('/join', c => c.html(<Page title="List your workshop" index {...base(c)}><div class="head"><div class="w"><h1>List your workshop</h1><p>Drivers near you compare workshops here and book the one they like. Want to see it first? <a href="/demo">Book a demo</a>.</p></div></div>
   <div class="w shopv join"><div><form method="post" class="stackf" data-once><Guard /><fieldset><legend>Your workshop</legend><Field label="Workshop name" name="shop" maxlength={40} hint="It goes on your board" /><Field label="Registered business name, or your own full name" name="legal" maxlength={120} hint="Only we see this" /><div class="pair"><Field label="Town or area" name="town" maxlength={80} /><Select label="Province" name="province" options={provinces} /></div><label>What are you good at?<textarea name="about" rows={4} maxlength={600} required></textarea></label></fieldset>
     <fieldset><legend>You</legend><div class="pair"><Field label="Your name" name="name" maxlength={80} autocomplete="name" /><Field label="Phone or WhatsApp" name="phone" type="tel" maxlength={24} autocomplete="tel" /></div><Field label="Email" name="email" type="email" maxlength={254} autocomplete="email" /><Field label="Choose a password" name="password" type="password" minlength={12} maxlength={200} autocomplete="new-password" hint="At least 12 characters. Three or four random words work well." /></fieldset>
     <label class="chk"><input type="checkbox" name="agree" value="yes" required /><span>I may sign up this workshop, and we agree to the <a href="/terms" target="_blank">terms</a> and <a href="/privacy" target="_blank">privacy rules</a>.</span></label><button class="btn big">Send</button></form></div>
@@ -126,6 +127,7 @@ app.post('/security', async c => {
   return c.html(<Page title="Recovery codes" {...base(c)}><div class="w small"><h1>Write these down</h1><p class="lead">If you lose your phone, one of these gets you in. Each works once. We cannot show them again.</p><ul class="codes">{codes.plain.map(x => <li class="code">{x}</li>)}</ul><a class="btn big" href={home(u)}>I have written them down</a></div></Page>);
 });
 app.route('/', market);
+app.route('/demo', demo);
 app.route('/desk', desk);
 app.route('/control', control);
 export default app;

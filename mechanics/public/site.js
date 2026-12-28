@@ -11,6 +11,16 @@ if (bar) { const f = () => { const n = ticks.filter(t => t.checked).length; tick
 for (const b of $$('[data-copy]')) if (navigator.clipboard) { b.hidden = false; b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Link copied'; } catch { b.textContent = 'Hold the address bar to copy it'; } }); }
 // Adds up a price while the workshop types it. The server adds it up again.
 for (const f of $$('[data-sum]')) { const out = $('[data-total]', f); f.addEventListener('input', () => { const t = $$('[name=cost]', f).reduce((a, i) => a + (Number(i.value.replace(/^R/i, '').replace(/\s/g, '').replace(',', '.')) || 0), 0); out.textContent = t ? 'Total R' + t.toFixed(t % 1 ? 2 : 0).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : ''; }); }
+// Demo times: one day at a time. Without this script every day is listed.
+const slots = $('[data-slots]');
+if (slots) {
+  const days = $$('.slotday', slots), bar = document.createElement('div'), said = $('[data-picked]'); bar.className = 'days'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-labelledby', 'pick');
+  const open = n => { days.forEach((d, i) => { d.hidden = i !== n; }); $$('button', bar).forEach((b, i) => b.setAttribute('aria-pressed', i === n)); };
+  const say = () => { const r = $('[name=slot]:checked', slots); said.textContent = r ? 'You chose ' + r.dataset.say : ''; };
+  days.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d.dataset.day.replace(/,? /, '\n'); b.addEventListener('click', () => open(i)); bar.append(b); });
+  $('#pick').after(bar); open(Math.max(0, days.findIndex(d => $(':checked', d)))); say(); slots.addEventListener('change', say);
+  slots.addEventListener('submit', e => { if ($('[name=slot]:checked', slots)) return; e.preventDefault(); e.stopPropagation(); said.textContent = 'Choose a time first.'; bar.scrollIntoView({ block: 'center' }); $('button', bar).focus({ preventScroll: true }); });
+}
 for (const r of $$('.paints input')) r.addEventListener('change', () => { $('[data-board] .board').className = 'board ' + r.value; });
 document.addEventListener('submit', e => { const f = e.target; if (!f.matches('[data-once]')) return; if (f.dataset.sent) return e.preventDefault(); f.dataset.sent = '1'; const b = e.submitter; b?.setAttribute('aria-busy', 'true'); setTimeout(() => { delete f.dataset.sent; b?.removeAttribute('aria-busy'); }, 8000); });
 // Show or hide what you typed in a password box.

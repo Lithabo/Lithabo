@@ -14,6 +14,7 @@ export const inPractice = () => process.env.REVIEW === '1';
 const about = 'Find a mechanic near you, see what a repair costs before it starts, and approve it from your phone.';
 
 export const Mark = () => <svg viewBox="1 3 62 60" aria-hidden="true"><path d="M14 24V56M50 24V56" stroke="currentColor" stroke-width="9" stroke-linecap="round" /><path class="v" d="M17 25 32 44 47 25" fill="none" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" /><path d="M3.5 15.5A10.5 10.5 0 0 0 24.5 15.5A10.5 10.5 0 0 0 18.6 6.1V14.4L14 17.2 9.4 14.4V6.1A10.5 10.5 0 0 0 3.5 15.5ZM39.5 15.5A10.5 10.5 0 0 0 60.5 15.5A10.5 10.5 0 0 0 54.6 6.1V14.4L50 17.2 45.4 14.4V6.1A10.5 10.5 0 0 0 39.5 15.5Z" fill="currentColor" /></svg>;
+const Brand = () => <a class="brand" href="/"><Mark /><span><b>Mfana's</b> Mechanic</span></a>;
 export function Page({ title, user, children, index, note = about }: { title: string; user?: User | null; children: Child; index?: boolean; note?: string }) {
   const u = user?.checked ? user : null;
   const Mine = () => u ? <>{u.workshop_id && <a href="/desk">My workshop</a>}{u.role === 'platform' && <a href="/control">Control</a>}<form method="post" action="/logout"><button class="as-link">Log out</button></form></> : <a href="/login">Log in</a>;
@@ -21,16 +22,17 @@ export function Page({ title, user, children, index, note = about }: { title: st
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>{title === NAME ? `${NAME} | Find a mechanic you can trust with the price` : `${title} | ${NAME}`}</title><meta name="description" content={note} />
     {(!index || inPractice()) && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#1b1f24" /><link rel="icon" href="/icon.svg" type="image/svg+xml" /><link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin="" />
+    <meta name="theme-color" content="#ffffff" /><link rel="icon" href="/icon.svg" type="image/svg+xml" /><link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin="" />
     <link rel="stylesheet" href="/style.css" /><script src="/site.js" defer></script></head><body>
     <a class="skip" href="#main">Skip to the page</a>
-    {inPractice() && <p class="practice">Practice site. Please do not book a real repair here yet.</p>}
-    <header class="top"><div class="w"><a class="brand" href="/"><Mark /><span><b>Mfana's</b> Mechanic</span></a>
-      <button type="button" id="mb" aria-expanded="false" aria-controls="nav">Menu</button>
-      <nav id="nav" aria-label="Main"><a href="/workshops">Find a workshop</a><a href="/#how">How it works</a>{!u && <a href="/join">List your workshop</a>}<Mine /></nav></div></header>
+    {inPractice() && <p class="practice"><b>Practice site</b>Please do not book a real repair here yet.</p>}
+    <header class="top"><div class="w"><Brand />
+      <nav id="nav" aria-label="Main"><a href="/workshops">Find a workshop</a><a href="/#how">How it works</a>{!u && <a href="/#for-workshops">For workshops</a>}<span class="gap"></span><Mine /></nav>
+      {!u && <a class="btn" href="/demo">Book a demo</a>}<button type="button" id="mb" aria-expanded="false" aria-controls="nav">Menu</button></div></header>
     <main id="main">{children}</main>
-    <footer><div class="w"><a class="brand" href="/"><Mark /><span><b>Mfana's</b> Mechanic</span></a><nav aria-label="Footer"><a href="/workshops">Find a workshop</a><a href="/join">List your workshop</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
-      <p>© 2017 Lithabo Holdings. Developed by <a href="https://libotech.ai" target="_blank" rel="noopener">LiboTech</a>.</p></div></footer>
+    <footer><div class="w"><div class="cols"><div><Brand /><p>Find a mechanic near you and see the price before the work starts.</p></div>
+      <nav aria-label="For drivers"><b>For drivers</b><a href="/workshops">Find a workshop</a><a href="/#how">How it works</a><a href="/help">Help</a></nav><nav aria-label="For workshops"><b>For workshops</b><a href="/demo">Book a demo</a><a href="/join">List your workshop</a><a href="/login">Log in</a></nav><nav aria-label="Rules"><b>Rules</b><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div>
+      <p class="legal">© 2017 Lithabo Holdings. Developed by <a href="https://libotech.ai" target="_blank" rel="noopener">LiboTech</a>.</p></div></footer>
   </body></html></>;
 }
 export const Note = ({ ok, bad }: { ok?: string | null; bad?: string | null }) => bad ? <p class="msg bad" role="alert">{bad}</p> : ok ? <p class="msg ok" role="status">{ok}</p> : null;

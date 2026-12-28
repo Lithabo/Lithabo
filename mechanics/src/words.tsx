@@ -13,6 +13,7 @@ export const Privacy = (b: B) => <Page title="Privacy" index {...b}><article cla
   <h2>If you book a repair</h2><p>We keep your name, phone number, your car's details, the problem you described, the prices you were sent and what you answered, with the date and time. The workshop you chose sees this. Other workshops cannot.</p><p>Anybody who has the link to your private page can open it, so share it only with people you trust.</p>
   <h2>If you write a review</h2><p>We show your first name, the kind of repair, your stars and your words.</p>
   <h2>If you list a workshop</h2><p>We show your workshop's name, address, phone number, hours and prices to everybody. We also keep your name, your email and a scrambled form of your password that nobody can read.</p>
+  <h2>If you book a demo</h2><p>We keep your name, phone number, workshop, town and what you asked to see, so that we can phone you. Only we see it.</p>
   <h2>Who else handles it</h2><p>Vercel runs the website and Neon keeps the database, on computers in Germany. We do not sell your information.</p>
   <h2>Cookies</h2><p>We use one, to keep workshops logged in. There are no advertising or tracking cookies.</p>
   <h2>Your rights</h2><p>You can ask to see, fix or delete what we have about you. Email info@libotech.ai. If you are not happy with our answer, you can complain to the Information Regulator at inforegulator.org.za.</p></article></Page>;

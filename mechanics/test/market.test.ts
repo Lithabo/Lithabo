@@ -79,6 +79,19 @@ test('a made-up workshop can be played to the end, a real one cannot', async () 
   assert.equal((await driver.go(job + '/play', {})).status, 400);
   assert.equal((await shop.go('/control/examples', {})).status, 404); await owner.go('/control/examples', {}); assert.deepEqual(await forAll(q => q('SELECT count(*) AS n FROM workshop WHERE example')), [{ n: 0 }]); assert.equal((await driver.go('/')).status, 200);
 });
+test('a demo time can be booked once, cancelled, and is seen only by the owner', async () => {
+  const v = new Browser(), page = (await v.go('/demo')).body, slots = [...page.matchAll(/name="slot" value="([^"]+)"/g)].map(x => x[1]), slot = slots.at(-1)!, f = { slot, name: 'Bongani Zulu', phone: '083 555 0177', shop: 'Zulu <Motors>', town: 'Durban', note: '' };
+  assert.ok(slots.length > 50); for (const s of slots) { const d = s.slice(0, 10); assert.ok(!isHoliday(d) && ![0, 6].includes(new Date(d).getUTCDay()), s); }
+  for (const s of ['', '2020-01-06T09:00', slot.slice(0, 11) + '03:00', 'x']) assert.equal((await new Browser().go('/demo', { ...f, slot: s })).status, 400, s);
+  const both = await Promise.all([v.go('/demo', f), new Browser().go('/demo', f)]); assert.deepEqual(both.map(r => r.status).sort(), [303, 400]);
+  const lost = both.find(r => r.status === 400)!.body; assert.match(lost, /just taken that time/); assert.match(lost, /value="Bongani Zulu"/); assert.doesNotMatch(lost, new RegExp(`value="${slot}"`));
+  const to = both.find(r => r.status === 303)!.to, mine = await v.go(to); assert.match(mine.body, /Your demo is booked/); assert.equal(mine.h.get('referrer-policy'), 'same-origin');
+  assert.match((await v.go(to + '/calendar.ics')).body, new RegExp('DTSTART:' + new Date(slot + ':00+02:00').toISOString().replace(/[-:]|\.\d{3}/g, '')));
+  assert.equal((await new Browser().go('/control/demos')).to, '/login'); assert.equal((await shop.go('/control/demos')).status, 404); assert.deepEqual(await forWorkshop(shopId, q => q('SELECT * FROM demo')), []);
+  const seen = (await owner.go('/control/demos')).body; assert.match(seen, /Zulu &lt;Motors&gt;/); assert.match((await owner.go('/control')).body, /demo booked/);
+  await v.go(to + '/cancel', {}); assert.match((await v.go(to)).body, /was cancelled/); assert.equal((await v.go(to + '/cancel', {})).status, 400); assert.match((await v.go('/demo')).body, new RegExp(`value="${slot}"`));
+  const again = (await new Browser().go('/demo', f)).to; assert.equal((await owner.go('/control/demos/' + again.slice(6), { to: 'done' })).to, '/control/demos?ok=1'); assert.match((await v.go(again)).body, /Thank you/);
+});
 test('opening hours know South African time and holidays', () => {
   for (const d of ['2026-04-03', '2026-04-06', '2026-08-10', '2026-12-26', '2027-03-26', '2027-12-27']) assert.ok(isHoliday(d), d); for (const d of ['2026-12-28', '2026-04-07', '2026-08-11']) assert.ok(!isHoliday(d), d);
   const w = { week: '08:00-16:00', sat: '', sun: '', holiday: '' }; assert.equal(openWords(w, new Date('2026-12-28T06:30:00Z')).say, 'Open now until 16:00'); assert.equal(openWords(w, new Date('2026-12-28T14:00:00Z')).say, 'Closed for today'); assert.equal(openWords(w, new Date('2026-12-25T08:00:00Z')).say, 'Closed today');
